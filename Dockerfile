@@ -1,12 +1,21 @@
-FROM python:3.12-slim
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+FROM python:3.12-slim-bookworm
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /app
 COPY requirements.txt .
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends p7zip-full \
-    && rm -rf /var/lib/apt/lists/* \
-    && pip install --no-cache-dir -r requirements.txt \
-    && playwright install --with-deps chromium
+RUN set -eux; \
+    apt-get update; \
+    if apt-cache show p7zip-full >/dev/null 2>&1; then \
+        archive_package=p7zip-full; \
+    elif apt-cache show 7zip >/dev/null 2>&1; then \
+        archive_package=7zip; \
+    else \
+        echo "Neither p7zip-full nor 7zip is available from the configured Debian repositories" >&2; \
+        exit 1; \
+    fi; \
+    apt-get install -y --no-install-recommends "$archive_package"; \
+    rm -rf /var/lib/apt/lists/*
+RUN python -m pip install --no-cache-dir -r requirements.txt
+RUN python -m playwright install --with-deps chromium
 COPY . .
 RUN useradd --create-home --uid 10001 botuser && mkdir -p /app/data && chown -R botuser:botuser /app
 USER botuser
