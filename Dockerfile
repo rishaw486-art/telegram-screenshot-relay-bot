@@ -1,4 +1,5 @@
-FROM python:3.12-slim-bookworm
+# Keep this image tag aligned with the Playwright version in requirements.txt.
+FROM mcr.microsoft.com/playwright/python:v1.66.0-noble
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /app
 COPY requirements.txt .
@@ -15,7 +16,6 @@ RUN set -eux; \
     apt-get install -y --no-install-recommends "$archive_package"; \
     rm -rf /var/lib/apt/lists/*
 RUN python -m pip install --no-cache-dir -r requirements.txt
-RUN python -m playwright install --with-deps chromium
 COPY . .
 RUN useradd --create-home --uid 10001 botuser && mkdir -p /app/data && chown -R botuser:botuser /app
 USER botuser
