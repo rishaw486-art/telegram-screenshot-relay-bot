@@ -13,7 +13,7 @@ RUN set -eux; \
         echo "Neither p7zip-full nor 7zip is available from the configured Debian repositories" >&2; \
         exit 1; \
     fi; \
-    apt-get install -y --no-install-recommends "$archive_package"; \
+    apt-get install -y --no-install-recommends "$archive_package" libatomic1; \
     rm -rf /var/lib/apt/lists/*
 RUN python -m pip install --no-cache-dir -r requirements.txt
 COPY . .
